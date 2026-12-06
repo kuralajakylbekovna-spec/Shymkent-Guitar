@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121212" />
+  <title>Shymkent Guitar Studio</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-2: #282828;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --ok: #22c55e;
+      --warn: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(18, 18, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+      border: none;
+    }
+
+    /* Tuner */
+    .tuner-readout {
+      text-align: center;
+      padding: 18px 10px;
+      background: var(--surface-2);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .note-big {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--accent);
+    }
+
+    .freq-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .cents-bar {
+      height: 8px;
+      background: #141414;
+      border-radius: 999px;
+      margin: 14px auto 8px;
+      max-width: 260px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cents-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--ok);
+      position: absolute;
+      top: -2px;
+      left: calc(50% - 6px);
+      transition: left 0.1s ease, background 0.15s ease;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .strings-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .string-btn {
+      padding: 12px 4px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .string-btn span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .string-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Metronome */
+    .bpm-display {
+      text-align: center;
+      margin: 8px 0 14px;
+    }
+
+    .bpm-num {
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .bpm-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 10px 0 16px;
+    }
+
+    .beats-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .beat-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .beat-dot.pulse {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-actions .btn {
+      flex: 1;
+    }
+
+    /* Chords */
+    .chords-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chord-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .chord-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chord-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .chord-full {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chord-detail {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .frets-line {
+      font-family: monospace;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin: 8px 0;
+    }
+
+    /* Songs */
+    .song-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .song-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .song-meta {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .song-lyrics {
+      white-space: pre-line;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(20, 20, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-title">SHYMKENT GUITAR STUDIO</span>
+      <span class="brand-sub">Акустикалық гитара студиясы</span>
+    </div>
+    <span class="badge" id="audioBadge">Дыбыс дайын</span>
+  </header>
+
+  <main>
+    <!-- TUNER -->
+    <section id="tab-tuner" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Гитара тюнері</span>
+          <button class="btn" id="micToggleBtn" style="padding:6px 12px;font-size:12px;">Микрофонды қосу</button>
+        </div>
+
+        <div class="tuner-readout">
+          <div class="note-big" id="tunerNote">--</div>
+          <div class="freq-text" id="tunerFreq">0.0 Hz</div>
+          <div class="cents-bar">
+            <div class="cents-indicator" id="centsDot"></div>
+          </div>
+          <div class="status-msg" id="tunerStatus">Ішекті басыңыз немесе микрофонды қосыңыз</div>
+        </div>
+
+        <div class="strings-grid" id="stringsGrid"></div>
+      </div>
+    </section>
+
+    <!-- METRONOME -->
+    <section id="tab-metronome" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Метроном</span>
+          <span style="font-size:12px;color:var(--muted);">4/4 өлшем</span>
+        </div>
+
+        <div class="bpm-display">
+          <div class="bpm-num" id="bpmValue">100</div>
+          <div class="bpm-label">BPM (Соққы / мин)</div>
+        </div>
+
+        <input type="range" id="bpmSlider" min="40" max="220" value="100" />
+
+        <div class="beats-row">
+          <div class="beat-dot" id="beat-0"></div>
+          <div class="beat-dot" id="beat-1"></div>
+          <div class="beat-dot" id="beat-2"></div>
+          <div class="beat-dot" id="beat-3"></div>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn" id="bpmMinus">-5</button>
+          <button class="btn btn-primary" id="metroToggleBtn">Бастау</button>
+          <button class="btn" id="bpmPlus">+5</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHORDS -->
+    <section id="tab-chords" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Негізгі аккордтар</span>
+          <span style="font-size:12px;color:var(--muted);">Басып тыңдаңыз</span>
+        </div>
+        <div class="chords-grid" id="chordsGrid"></div>
+        <div class="chord-detail" id="chordDetail"></div>
+      </div>
+    </section>
+
+    <!-- SONGS -->
+    <section id="tab-songs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Әндер мен аккордтар</span>
+          <span style="font-size:12px;color:var(--muted);">Тізім</span>
+        </div>
+        <div id="songsList"></div>
+        <div id="songViewer"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tuner">
+      <span class="nav-icon">🎛️</span>
+      <span>Тюнер</span>
+    </button>
+    <button class="nav-btn" data-tab="metronome">
+      <span class="nav-icon">⏱️</span>
+      <span>Метроном</span>
+    </button>
+    <button class="nav-btn" data-tab="chords">
+      <span class="nav-icon">🎸</span>
+      <span>Аккордтар</span>
+    </button>
+    <button class="nav-btn" data-tab="songs">
+      <span class="nav-icon">🎵</span>
+      <span>Әндер</span>
+    </button>
+  </nav>
+
+  <script>
+    // Navigation
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => b.classList.toggle('active', b === btn));
+        panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+      });
+    });
+
+    // Web Audio
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playPluck(freq, duration = 1.2) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    // Standard Guitar Strings
+    const guitarStrings = [
+      { label: 'E2', name: '6-ішек', freq: 82.41 },
+      { label: 'A2', name: '5-ішек', freq: 110.00 },
+      { label: 'D3', name: '4-ішек', freq: 146.83 },
+      { label: 'G3', name: '3-ішек', freq: 196.00 },
+      { label: 'B3', name: '2-ішек', freq: 246.94 },
+      { label: 'E4', name: '1-ішек', freq: 329.63 }
+    ];
+
+    const stringsGrid = document.getElementById('stringsGrid');
+    const tunerNote = document.getElementById('tunerNote');
+    const tunerFreq = document.getElementById('tunerFreq');
+    const tunerStatus = document.getElementById('tunerStatus');
+    const centsDot = document.getElementById('centsDot');
+
+    function updateTunerDisplay(note, freq, cents = 0, statusText = '') {
+      tunerNote.textContent = note;
+      tunerFreq.textContent = freq > 0 ? freq.toFixed(1) + ' Hz' : '0.0 Hz';
+      const clamped = Math.max(-50, Math.min(50, cents));
+      const percent = 50 + clamped;
+      centsDot.style.left = `calc(${percent}% - 6px)`;
+
+      if (Math.abs(cents) <= 5 && freq > 0) {
+        centsDot.style.background = '#22c55e';
+      } else {
+        centsDot.style.background = '#f59e0b';
+      }
+      if (statusText) tunerStatus.textContent = statusText;
+    }
+
+    guitarStrings.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'string-btn';
+      btn.innerHTML = `${s.label}<span>${s.name}</span>`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.string-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        playPluck(s.freq, 1.5);
+        updateTunerDisplay(s.label, s.freq, 0, `${s.name} (${s.label}) дыбысы ойналды`);
+      });
+      stringsGrid.appendChild(btn);
+    });
+
+    // Microphone Pitch Detection (Autocorrelation)
+    let micStream = null;
+    let micActive = false;
+    let rafId = null;
+    const micBtn = document.getElementById('micToggleBtn');
+
+    function autoCorrelate(buf, sampleRate) {
+      let size = buf.length;
+      let rms = 0;
+      for (let i = 0; i < size; i++) {
+        rms += buf[i] * buf[i];
+      }
+      rms = Math.sqrt(rms / size);
+      if (rms < 0.015) return -1;
+
+      let r1 = 0, r2 = size - 1, thres = 0.2;
+      for (let i = 0; i < size / 2; i++) {
+        if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      }
+      for (let i = 1; i < size / 2; i++) {
+        if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+      }
+
+      const trimmed = buf.slice(r1, r2);
+      size = trimmed.length;
+      const c = new Array(size).fill(0);
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size - i; j++) {
+          c[i] = c[i] + trimmed[j] * trimmed[j + i];
+        }
+      }
+
+      let d = 0;
+      while (c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < size; i++) {
+        if (c[i] > maxval) {
+          maxval = c[i];
+          maxpos = i;
+        }
+      }
+      let T0 = maxpos;
+      if (T0 <= 0) return -1;
+      return sampleRate / T0;
+    }
+
+    function findClosestString(freq) {
+      let best = guitarStrings[0];
+      let minDiff = Math.abs(1200 * Math.log2(freq / best.freq));
+      for (const s of guitarStrings) {
+        const cents = 1200 * Math.log2(freq / s.freq);
+        if (Math.abs(cents) < Math.abs(minDiff)) {
+          minDiff = cents;
+          best = s;
+        }
+      }
+      return { string: best, cents: minDiff };
+    }
+
+    async function toggleMic() {
+      if (!micActive) {
+        try {
+          const ctx = getAudioCtx();
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const source = ctx.createMediaStreamSource(micStream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 2048;
+          source.connect(analyser);
+
+          const data = new Float32Array(analyser.fftSize);
+          micActive = true;
+          micBtn.textContent = 'Өшіру';
+          tunerStatus.textContent = 'Ішекті шертіп көріңіз...';
+
+          const loop = () => {
+            if (!micActive) return;
+            analyser.getFloatTimeDomainData(data);
+            const freq = autoCorrelate(data, ctx.sampleRate);
+            if (freq > 60 && freq < 500) {
+              const { string, cents } = findClosestString(freq);
+              let msg = Math.abs(cents) <= 5
+                ? `Дәл түсті (${string.label})`
+                : cents < 0 ? `Төмендеу — тартыңыз (${string.label})` : `Жоғарылау — босатыңыз (${string.label})`;
+              updateTunerDisplay(string.label, freq, cents, msg);
+            }
+            rafId = requestAnimationFrame(loop);
+          };
+          loop();
+        } catch (e) {
+          tunerStatus.textContent = 'Микрофонға рұқсат берілмеді немесе қолжетімсіз';
+        }
+      } else {
+        micActive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        micBtn.textContent = 'Микрофонды қосу';
+        tunerStatus.textContent = 'Микрофон өшірілді';
+      }
+    }
+    micBtn.addEventListener('click', toggleMic);
+
+    // Metronome
+    let bpm = 100;
+    let metroTimer = null;
+    let currentBeat = 0;
+
+    const bpmValue = document.getElementById('bpmValue');
+    const bpmSlider = document.getElementById('bpmSlider');
+    const metroToggleBtn = document.getElementById('metroToggleBtn');
+
+    function setBpm(val) {
+      bpm = Math.max(40, Math.min(220, val));
+      bpmValue.textContent = bpm;
+      bpmSlider.value = bpm;
+      if (metroTimer) {
+        stopMetronome();
+        startMetronome();
+      }
+    }
+
+    function playClick(accent = false) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(accent ? 1050 : 750, ctx.currentTime);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.07);
+    }
+
+    function startMetronome() {
+      currentBeat = 0;
+      const intervalMs = (60 / bpm) * 1000;
+      const step = () => {
+        document.querySelectorAll('.beat-dot').forEach((dot, i) => {
+          dot.classList.toggle('pulse', i === currentBeat);
+          if (i === currentBeat) {
+            setTimeout(() => dot.classList.remove('pulse'), 110);
+          }
+        });
+        playClick(currentBeat === 0);
+        currentBeat = (currentBeat + 1) % 4;
+      };
+      step();
+      metroTimer = setInterval(step, intervalMs);
+      metroToggleBtn.textContent = 'Тоқтату';
+    }
+
+    function stopMetronome() {
+      clearInterval(metroTimer);
+      metroTimer = null;
+      metroToggleBtn.textContent = 'Бастау';
+      document.querySelectorAll('.beat-dot').forEach(dot => dot.classList.remove('pulse'));
+    }
+
+    bpmSlider.addEventListener('input', e => setBpm(Number(e.target.value)));
+    document.getElementById('bpmMinus').addEventListener('click', () => setBpm(bpm - 5));
+    document.getElementById('bpmPlus').addEventListener('click', () => setBpm(bpm + 5));
+    metroToggleBtn.addEventListener('click', () => {
+      if (metroTimer) stopMetronome();
+      else startMetronome();
+    });
+
+    // Chords
+    const chords = [
+      { name: 'Am', full: 'Ля минор', frets: 'x - 0 - 2 - 2 - 1 - 0', notes
